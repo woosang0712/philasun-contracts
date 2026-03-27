@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>㈜휠라선 계약 관리</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f18;
+    --surface: #13161f;
+    --surface2: #1c2030;
+    --border: #252a3a;
+    --accent: #4f8ef7;
+    --green: #34d399;
+    --yellow: #fbbf24;
+    --red: #f87171;
+    --text: #e2e8f0;
+    --text2: #94a3b8;
+    --text3: #4a5568;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Noto Sans KR', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* HEADER */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .logo { font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: var(--accent); letter-spacing: 2px; }
+  .logo span { color: var(--text3); margin: 0 8px; }
+  .logo-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .header-date { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--text3); }
+
+  /* TOP NAV (물류센터 / 기타) */
+  .top-nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 28px;
+    display: flex;
+  }
+  .top-nav-btn {
+    padding: 12px 20px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text3);
+    cursor: pointer;
+    border: none;
+    background: none;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    font-family: 'Noto Sans KR', sans-serif;
+  }
+  .top-nav-btn:hover { color: var(--text2); }
+  .top-nav-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* LAYOUT */
+  .layout { display: flex; min-height: calc(100vh - 100px); }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 190px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 20px 0;
+    flex-shrink: 0;
+  }
+  .sidebar-group { margin-bottom: 24px; }
+  .sidebar-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--text3);
+    text-transform: uppercase;
+    padding: 0 18px 10px;
+  }
+  .sidebar-btn {
+    width: 100%;
+    text-align: left;
+    padding: 9px 18px;
+    font-size: 13px;
+    color: var(--text2);
+    background: none;
+    border: none;
+    border-left: 2px solid transparent;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'Noto Sans KR', sans-serif;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .sidebar-btn:hover { color: var(--text); background: var(--surface2); }
+  .sidebar-btn.active { color: var(--accent); background: rgba(79,142,247,0.07); border-left-color: var(--accent); }
+  .dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: 0.5; flex-shrink: 0; }
+  .sidebar-btn.active .dot { opacity: 1; }
+
+  /* CONTENT */
+  .content { flex: 1; padding: 28px 32px; overflow-x: auto; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* PAGE HEADER */
+  .page-header { margin-bottom: 24px; }
+  .page-title { font-size: 18px; font-weight: 700; margin-bottom: 3px; }
+  .page-sub { font-size: 11px; color: var(--text3); font-family: 'IBM Plex Mono', monospace; }
+
+  /* INFO CARDS */
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .info-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px 16px;
+  }
+  .info-label { font-size: 10px; color: var(--text3); margin-bottom: 5px; font-weight: 500; letter-spacing: 0.3px; }
+  .info-value { font-size: 13px; font-weight: 500; color: var(--text); }
+  .info-value.mono { font-family: 'IBM Plex Mono', monospace; color: var(--accent); }
+  .info-value.green { color: var(--green); }
+  .info-value.yellow { color: var(--yellow); }
+  .info-value.red { color: var(--red); }
+
+  /* TABLE */
+  .tbl-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .tbl-head {
+    padding: 11px 16px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    font-size: 10px;
+    font-family: 'IBM Plex Mono', monospace;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+  .badge-blue { background: rgba(79,142,247,0.12); color: var(--accent); }
+  .badge-green { background: rgba(52,211,153,0.12); color: var(--green); }
+  .badge-yellow { background: rgba(251,191,36,0.12); color: var(--yellow); }
+
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    padding: 9px 14px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text3);
+    text-align: right;
+    background: rgba(0,0,0,0.25);
+    border-bottom: 1px solid var(--border);
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+  }
+  th:first-child { text-align: left; }
+  td {
+    padding: 9px 14px;
+    font-size: 11px;
+    color: var(--text2);
+    border-bottom: 1px solid rgba(37,42,58,0.6);
+    white-space: nowrap;
+    text-align: right;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  td:first-child { font-family: 'Noto Sans KR', sans-serif; font-size: 12px; text-align: left; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(79,142,247,0.03); }
+  td.hi { color: var(--text); font-weight: 600; }
+  td.acc { color: var(--accent); font-weight: 600; }
+  td.grn { color: var(--green); }
+  td.yel { color: var(--yellow); }
+  td.red { color: var(--red); }
+  td.dim { color: var(--text3); }
+  tr.rf td { background: rgba(251,191,36,0.02); }
+  tr.sum td { background: rgba(79,142,247,0.07); border-top: 1px solid var(--border); color: var(--text); font-weight: 700; }
+  tr.sum td:first-child { font-weight: 700; }
+
+  /* NOTICE */
+  .notice {
+    border-radius: 6px;
+    padding: 14px 16px;
+    font-size: 12px;
+    line-height: 1.8;
+    margin-top: 4px;
+  }
+  .notice.yellow { background: rgba(251,191,36,0.06); border: 1px solid rgba(251,191,36,0.2); color: var(--yellow); }
+  .notice.blue { background: rgba(79,142,247,0.06); border: 1px solid rgba(79,142,247,0.2); color: var(--accent); }
+
+  /* RF SUMMARY CARDS */
+  .rf-summary {
+    background: rgba(251,191,36,0.04);
+    border: 1px solid rgba(251,191,36,0.15);
+    border-radius: 6px;
+    padding: 14px 16px;
+  }
+  .rf-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text2);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .rf-cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .rf-card, .rf-card-total {
+    border-radius: 5px;
+    padding: 10px 12px;
+    text-align: center;
+  }
+  .rf-card { background: rgba(251,191,36,0.07); border: 1px solid rgba(251,191,36,0.15); }
+  .rf-card-total { background: rgba(79,142,247,0.07); border: 1px solid rgba(79,142,247,0.2); }
+  .rf-card-period { font-size: 11px; font-family: 'IBM Plex Mono', monospace; color: var(--yellow); margin-bottom: 4px; font-weight: 600; }
+  .rf-card-total .rf-card-period { color: var(--accent); }
+  .rf-card-type { font-size: 10px; color: var(--text3); margin-bottom: 4px; }
+  .rf-card-amt { font-size: 11px; font-family: 'IBM Plex Mono', monospace; color: var(--text2); font-weight: 600; }
+  .rf-card-total .rf-card-amt { color: var(--accent); }
+
+  /* EMPTY (보험) */
+  .empty {
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    padding: 80px 40px;
+    text-align: center;
+    color: var(--text3);
+  }
+  .empty-icon { font-size: 44px; margin-bottom: 16px; opacity: 0.4; }
+  .empty-title { font-size: 15px; font-weight: 600; color: var(--text2); margin-bottom: 8px; }
+  .empty-desc { font-size: 12px; line-height: 1.8; }
+
+  /* CONTRACT TIMELINE */
+  .timeline-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+  }
+  .timeline-title {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--text3);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .timeline {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    position: relative;
+  }
+  .tl-item {
+    flex: 1;
+    position: relative;
+  }
+  .tl-item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 16px;
+    right: 0;
+    width: 100%;
+    height: 2px;
+    background: var(--border);
+    z-index: 0;
+  }
+  .tl-dot-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+    position: relative;
+    z-index: 1;
+  }
+  .tl-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    background: var(--bg);
+    flex-shrink: 0;
+  }
+  .tl-dot.done { border-color: var(--text3); background: var(--text3); }
+  .tl-dot.active { border-color: var(--green); background: var(--green); box-shadow: 0 0 8px rgba(52,211,153,0.5); }
+  .tl-dot.future { border-color: var(--border); background: var(--bg); }
+  .tl-line {
+    flex: 1;
+    height: 2px;
+    background: var(--border);
+  }
+  .tl-line.done { background: var(--text3); }
+  .tl-line.active { background: linear-gradient(90deg, var(--text3), var(--border)); }
+  .tl-body { padding-right: 12px; }
+  .tl-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+  }
+  .tl-label.done { color: var(--text3); }
+  .tl-label.active { color: var(--green); }
+  .tl-label.future { color: var(--text3); }
+  .tl-period {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--text2);
+    margin-bottom: 4px;
+    line-height: 1.5;
+  }
+  .tl-period.active { color: var(--green); }
+  .tl-badge {
+    display: inline-block;
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  .tl-badge.done { background: rgba(148,163,184,0.1); color: var(--text3); }
+  .tl-badge.active { background: rgba(52,211,153,0.12); color: var(--green); }
+  .tl-badge.future { background: rgba(79,142,247,0.1); color: var(--accent); }
+  .tl-deadline {
+    margin-top: 6px;
+    font-size: 9px;
+    color: var(--yellow);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .tl-deadline::before { content: '⚠ 해지통보기한 '; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">PHILASUN <span>|</span> CONTRACT MANAGER</div>
+    <div class="logo-sub">㈜휠라선 계약 관리 시스템</div>
+  </div>
+  <div class="header-date" id="today"></div>
+</header>
+
+<!-- TOP NAV -->
+<nav class="top-nav">
+  <button class="top-nav-btn active" onclick="switchTop(this,'logistics')">🏭 물류센터</button>
+  <button class="top-nav-btn" onclick="switchTop(this,'terminal')">🚚 터미널</button>
+  <button class="top-nav-btn" onclick="switchTop(this,'insurance')">🛡️ 보험</button>
+  <button class="top-nav-btn" onclick="switchTop(this,'other')">📄 기타 계약</button>
+</nav>
+
+<div class="layout">
+
+  <!-- SIDEBAR 물류센터 -->
+  <div class="sidebar" id="sidebar-logistics">
+    <div class="sidebar-group">
+      <div class="sidebar-label">물류센터</div>
+      <button class="sidebar-btn active" onclick="switchPage(this,'arenas')"><span class="dot"></span>아레나스 안성</button>
+      <button class="sidebar-btn" onclick="switchPage(this,'gimpo')"><span class="dot"></span>김포 학운</button>
+      <button class="sidebar-btn" onclick="switchPage(this,'cheonan')"><span class="dot"></span>천안물류</button>
+    </div>
+  </div>
+
+  <!-- SIDEBAR 터미널 -->
+  <div class="sidebar" id="sidebar-terminal" style="display:none">
+    <div class="sidebar-group">
+      <div class="sidebar-label">터미널</div>
+      <button class="sidebar-btn" onclick="switchPage(this,'term-gimpo')"><span class="dot"></span>김포터미널</button>
+      <button class="sidebar-btn" onclick="switchPage(this,'term-namyangju')"><span class="dot"></span>남양주터미널</button>
+      <button class="sidebar-btn" onclick="switchPage(this,'term-ansan')"><span class="dot"></span>안산터미널</button>
+    </div>
+  </div>
+
+  <!-- SIDEBAR 보험 -->
+  <div class="sidebar" id="sidebar-insurance" style="display:none">
+    <div class="sidebar-group">
+      <div class="sidebar-label">재산종합보험</div>
+      <button class="sidebar-btn" onclick="switchPage(this,'ins-arenas')"><span class="dot"></span>아레나스 안성</button>
+      <button class="sidebar-btn" onclick="switchPage(this,'ins-gimpo')"><span class="dot"></span>김포</button>
+    </div>
+    <div class="sidebar-group">
+      <div class="sidebar-label">지급보증보험</div>
+      <button class="sidebar-btn" onclick="switchPage(this,'ins-gimpo-terminal-g')"><span class="dot"></span>김포터미널</button>
+    </div>
+  </div>
+
+  <!-- SIDEBAR 기타 계약 -->
+  <div class="sidebar" id="sidebar-other" style="display:none">
+    <div class="sidebar-group">
+      <div class="sidebar-label">기타 계약</div>
+      <button class="sidebar-btn" onclick="switchPage(this,'oliveyoung')"><span class="dot"></span>올리브영 양지</button>
+    </div>
+    <div class="sidebar-group">
+      <div class="sidebar-label">화주 계약 (3PL)</div>
+      <button class="sidebar-btn" onclick="switchPage(this,'shipper-lnp')"><span class="dot"></span>엘앤피코스메틱</button>
+      <button class="sidebar-btn" onclick="switchPage(this,'shipper-earnest')"><span class="dot"></span>어니스트케어</button>
+      <button class="sidebar-btn" onclick="switchPage(this,'shipper-barem')"><span class="dot"></span>바램시스템</button>
+      <button class="sidebar-btn" onclick="switchPage(this,'shipper-mida')"><span class="dot"></span>미다코스메틱</button>
+      <button class="sidebar-btn" onclick="switchPage(this,'shipper-fullround')"><span class="dot"></span>펄라운드</button>
+      <button class="sidebar-btn" onclick="switchPage(this,'shipper-ieul')"><span class="dot"></span>이을바이오사이언스</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ==============================
+         아레나스
+    ============================== -->
+    <div class="page active" id="page-arenas">
+      <div class="page-header">
+        <div class="page-title">아레나스안성물류센터 B2층</div>
+        <div class="page-sub">이지스아레나스케이엘아이피1의2사모부동산모투자회사 · 경기도 안성시 양성면 양성로 301</div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-card"><div class="info-label">총 면적 (합산)</div><div class="info-value mono">3,802.93평</div></div>
+        <div class="info-card"><div class="info-label">계약기간</div><div class="info-value">2025.09.01 ~ 2028.12.31 (40개월)</div></div>
+        <div class="info-card"><div class="info-label">보증금 (합산)</div><div class="info-value mono">707,344,980원</div></div>
+        <div class="info-card"><div class="info-label">TI (시설공사비 지원)</div><div class="info-value green">6억 2천만원</div></div>
+        <div class="info-card"><div class="info-label">TI 입금 일정</div><div class="info-value">1.2억 → 2025.12.31 / 5억 → 2026.06.30</div></div>
+        <div class="info-card"><div class="info-label">임대료 인상</div><div class="info-value">매년 1월 1일 3% 인상</div></div>
+        <div class="info-card"><div class="info-label">관리비</div><div class="info-value">실비 청구 (최소 3,000원/평, VAT 별도)</div></div>
+        <div class="info-card"><div class="info-label">계약 연장</div><div class="info-value">만료 6개월 전 서면합의 시 36개월 연장</div></div>
+      </div>
+
+      <!-- 구역 1 RF 카드 -->
+      <div class="rf-summary">
+        <div class="rf-title">① 791.44평 구역 — 렌트프리 적용 내역 <span class="badge badge-yellow">총 2개월</span></div>
+        <div class="rf-cards">
+          <div class="rf-card"><div class="rf-card-period">2025.11 ~ 12</div><div class="rf-card-type">100% 면제 (2개월)</div><div class="rf-card-amt">절감 49,069,280원</div></div>
+          <div class="rf-card-total" style="grid-column: span 3"><div class="rf-card-period">렌트프리 총 절감</div><div class="rf-card-type">실제 현금흐름에는 미반영 · 참고용</div><div class="rf-card-amt">49,069,280원</div></div>
+        </div>
+      </div>
+
+      <!-- 구역 1 표 -->
+      <div class="tbl-wrap" style="margin-top:10px">
+        <div class="tbl-head">
+          ① 791.44평 구역 — 연도별 임대료 (신규계약 2025.10.20)
+          <span class="badge badge-blue">TI 1.2억 ÷ 36개월 = 3,333,333원/월 안분</span>
+        </div>
+        <table>
+          <thead><tr>
+            <th>기간</th><th>월 임대료</th><th>명목 평단가</th>
+            <th>TI 월 차감</th><th>실질 월 임대료</th><th>실질 평단가</th><th>관리비/평</th><th>비고</th>
+          </tr></thead>
+          <tbody>
+            <tr><td>2026.01 ~ 12</td><td>25,270,679원</td><td class="hi">31,930원</td><td class="red">3,333,333원</td><td class="grn">21,937,346원</td><td class="acc">27,718원</td><td>3,000원</td><td class="dim">기준</td></tr>
+            <tr><td>2027.01 ~ 12</td><td>26,028,799원</td><td class="hi">32,888원</td><td class="red">3,333,333원</td><td class="grn">22,695,466원</td><td class="acc">28,676원</td><td>3,090원</td><td class="dim">+3%</td></tr>
+            <tr><td>2028.01 ~ 12</td><td>26,809,663원</td><td class="hi">33,875원</td><td class="red">3,333,333원</td><td class="grn">23,476,330원</td><td class="acc">29,663원</td><td>3,183원</td><td class="dim">+3%</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 구역 2 RF 카드 -->
+      <div class="rf-summary" style="margin-top:24px">
+        <div class="rf-title">② 3,011.49평 구역 — 렌트프리 적용 내역 <span class="badge badge-yellow">총 4개월</span></div>
+        <div class="rf-cards">
+          <div class="rf-card"><div class="rf-card-period">2025.09 ~ 12</div><div class="rf-card-type">100% 면제 (4개월)</div><div class="rf-card-amt">절감 373,424,760원</div></div>
+          <div class="rf-card-total" style="grid-column: span 3"><div class="rf-card-period">렌트프리 총 절감</div><div class="rf-card-type">실제 현금흐름에는 미반영 · 참고용</div><div class="rf-card-amt">373,424,760원</div></div>
+        </div>
+      </div>
+
+      <!-- 구역 2 표 -->
+      <div class="tbl-wrap" style="margin-top:10px">
+        <div class="tbl-head">
+          ② 3,011.49평 구역 — 연도별 임대료 (증평계약 2025.08.26)
+          <span class="badge badge-blue">TI 5억 ÷ 36개월 = 13,888,889원/월 안분</span>
+        </div>
+        <table>
+          <thead><tr>
+            <th>기간</th><th>월 임대료</th><th>명목 평단가</th>
+            <th>TI 월 차감</th><th>실질 월 임대료</th><th>실질 평단가</th><th>관리비/평</th><th>비고</th>
+          </tr></thead>
+          <tbody>
+            <tr><td>2026.01 ~ 12</td><td>96,156,876원</td><td class="hi">31,930원</td><td class="red">13,888,889원</td><td class="grn">82,267,987원</td><td class="acc">27,318원</td><td>3,000원</td><td class="dim">기준</td></tr>
+            <tr><td>2027.01 ~ 12</td><td>99,041,582원</td><td class="hi">32,888원</td><td class="red">13,888,889원</td><td class="grn">85,152,693원</td><td class="acc">28,276원</td><td>3,090원</td><td class="dim">+3%</td></tr>
+            <tr><td>2028.01 ~ 12</td><td>102,012,829원</td><td class="hi">33,875원</td><td class="red">13,888,889원</td><td class="grn">88,123,940원</td><td class="acc">29,263원</td><td>3,183원</td><td class="dim">+3%</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 합산 -->
+      <div class="tbl-wrap" style="margin-top:24px">
+        <div class="tbl-head">③ 합산 최종 요약 (3,802.93평) <span class="badge badge-green">명목 vs 실질 (TI 안분 기준)</span></div>
+        <table>
+          <thead><tr>
+            <th>구분</th><th>명목 월 평균</th><th>명목 평단가</th><th>실질 월 평균</th><th>실질 평단가</th>
+          </tr></thead>
+          <tbody>
+            <tr><td>791평 구역</td><td>26,036,380원</td><td>32,897원</td><td class="grn">22,703,047원</td><td class="acc">28,686원</td></tr>
+            <tr><td>3,011평 구역</td><td>99,070,429원</td><td>32,897원</td><td class="grn">85,181,540원</td><td class="acc">28,286원</td></tr>
+            <tr class="sum"><td>합산 (3,802평)</td><td>125,106,809원</td><td>32,897원</td><td class="grn">107,884,587원</td><td class="acc">28,369원</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="notice blue">※ 실질 월 임대료 = TI 월 안분 차감 기준 (실제 현금흐름 반영) · 렌트프리 총 절감 422,494,040원은 참고용</div>
+    </div>
+
+    <!-- ==============================
+         김포
+    ============================== -->
+    <div class="page" id="page-gimpo">
+      <div class="page-header">
+        <div class="page-title">김포학운물류센터 9F</div>
+        <div class="page-sub">케이원김포로지스피에프브이㈜ · 경기도 김포시 양촌읍 학운리</div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-card"><div class="info-label">총 면적 (합산)</div><div class="info-value mono">2,018.77평</div></div>
+        <div class="info-card"><div class="info-label">계약기간</div><div class="info-value">2025.11.25 ~ 2027.11.30</div></div>
+        <div class="info-card"><div class="info-label">보증금 (합산)</div><div class="info-value mono">460,279,560원</div></div>
+        <div class="info-card"><div class="info-label">TI</div><div class="info-value red">없음</div></div>
+        <div class="info-card"><div class="info-label">임대료 인상</div><div class="info-value">매년 2.0% 인상</div></div>
+        <div class="info-card"><div class="info-label">관리비</div><div class="info-value">고정관리비 별도 + 기타관리비 실비</div></div>
+        <div class="info-card"><div class="info-label">수도광열비</div><div class="info-value">실비정산</div></div>
+        <div class="info-card"><div class="info-label">연체이율</div><div class="info-value">연 12%</div></div>
+      </div>
+
+      <!-- 구역 1 RF 요약 카드 -->
+      <div class="rf-summary">
+        <div class="rf-title">① 1,091.48평 구역 — 렌트프리 적용 내역 <span class="badge badge-yellow">총 3개월</span></div>
+        <div class="rf-cards">
+          <div class="rf-card"><div class="rf-card-period">2025.11 ~ 12</div><div class="rf-card-type">100% 면제</div><div class="rf-card-amt">절감 82,952,480원</div></div>
+          <div class="rf-card"><div class="rf-card-period">2026.01</div><div class="rf-card-type">50% 면제</div><div class="rf-card-amt">절감 20,738,120원</div></div>
+          <div class="rf-card"><div class="rf-card-period">2026.12</div><div class="rf-card-type">100% 면제</div><div class="rf-card-amt">절감 42,305,765원</div></div>
+          <div class="rf-card-total"><div class="rf-card-period">월 안분 차감</div><div class="rf-card-type">125,673,008원 ÷ 24개월</div><div class="rf-card-amt">= 5,236,375원/월</div></div>
+        </div>
+      </div>
+
+      <!-- 구역 1 표 -->
+      <div class="tbl-wrap" style="margin-top:10px">
+        <div class="tbl-head">① 1,091.48평 구역 — 연도별 임대료 (신규계약 2025.08.22)</div>
+        <table>
+          <thead><tr>
+            <th>기간</th><th>월 임대료</th><th>명목 평단가</th>
+            <th>RF 월 차감</th><th>실질 월 임대료</th><th>실질 평단가</th><th>관리비/평</th><th>비고</th>
+          </tr></thead>
+          <tbody>
+            <tr><td>2026.02 ~ 11</td><td>41,476,240원</td><td class="hi">38,001원</td><td class="red">5,236,375원</td><td class="grn">36,239,865원</td><td class="acc">33,204원</td><td>2,000원</td><td class="dim">1년차</td></tr>
+            <tr><td>2027.02 ~ 11</td><td>42,305,765원</td><td class="hi">38,760원</td><td class="red">5,236,375원</td><td class="grn">37,069,390원</td><td class="acc">33,963원</td><td>2,040원</td><td class="dim">2년차 +2%</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 구역 2 RF 요약 카드 -->
+      <div class="rf-summary" style="margin-top:24px">
+        <div class="rf-title">② 927.29평 구역 — 렌트프리 적용 내역 <span class="badge badge-yellow">총 3개월</span></div>
+        <div class="rf-cards">
+          <div class="rf-card"><div class="rf-card-period">2026.02</div><div class="rf-card-type">100% 면제</div><div class="rf-card-amt">절감 35,237,020원</div></div>
+          <div class="rf-card"><div class="rf-card-period">2026.03</div><div class="rf-card-type">50% 면제</div><div class="rf-card-amt">절감 17,618,510원</div></div>
+          <div class="rf-card"><div class="rf-card-period">2027.02</div><div class="rf-card-type">100% 면제</div><div class="rf-card-amt">절감 35,941,760원</div></div>
+          <div class="rf-card-total"><div class="rf-card-period">월 안분 차감</div><div class="rf-card-type">106,768,170원 ÷ 22개월</div><div class="rf-card-amt">= 4,853,099원/월</div></div>
+        </div>
+      </div>
+
+      <!-- 구역 2 표 -->
+      <div class="tbl-wrap" style="margin-top:10px">
+        <div class="tbl-head">② 927.29평 구역 — 연도별 임대료 (증평계약 2025.12)</div>
+        <table>
+          <thead><tr>
+            <th>기간</th><th>월 임대료</th><th>명목 평단가</th>
+            <th>RF 월 차감</th><th>실질 월 임대료</th><th>실질 평단가</th><th>관리비/평</th><th>비고</th>
+          </tr></thead>
+          <tbody>
+            <tr><td>2026.04 ~ 2027.01</td><td>35,237,020원</td><td class="hi">38,000원</td><td class="red">4,853,099원</td><td class="grn">30,383,921원</td><td class="acc">32,767원</td><td>2,000원</td><td class="dim">1년차</td></tr>
+            <tr><td>2027.04 ~ 11</td><td>35,941,760원</td><td class="hi">38,760원</td><td class="red">4,853,099원</td><td class="grn">31,088,661원</td><td class="acc">33,527원</td><td>2,040원</td><td class="dim">2년차 +2%</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 합산 -->
+      <div class="tbl-wrap">
+        <div class="tbl-head">③ 합산 최종 요약 (2,018.77평) <span class="badge badge-green">명목 vs 실질</span></div>
+        <table>
+          <thead><tr>
+            <th>구분</th><th>명목 월 평균</th><th>명목 평단가</th><th>실질 월 평균</th><th>실질 평단가</th>
+          </tr></thead>
+          <tbody>
+            <tr><td>1,091평 구역</td><td>41,891,003원</td><td>38,380원</td><td class="grn">36,654,628원</td><td class="acc">33,581원</td></tr>
+            <tr><td>927평 구역</td><td>35,547,438원</td><td>38,336원</td><td class="grn">30,686,622원</td><td class="acc">33,093원</td></tr>
+            <tr class="sum"><td>합산 (2,018평)</td><td>77,438,441원</td><td>38,360원</td><td class="grn">67,341,250원</td><td class="acc">33,359원</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="notice yellow">⚠ 증평계약 서명일 "2025년 12월 00일" — 날짜 미기재 상태 (미완성 계약서 확인 필요)</div>
+    </div>
+
+    <!-- ==============================
+         천안
+    ============================== -->
+    <div class="page" id="page-cheonan">
+      <div class="page-header">
+        <div class="page-title">천안물류센터 4층</div>
+        <div class="page-sub">㈜천안물류 (전대인) → ㈜휠라선 (전차인) · 경기도 안성시 양성면 이현배티길 42-12</div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-card"><div class="info-label">면적</div><div class="info-value mono">1,000평 (3,306㎡)</div></div>
+        <div class="info-card"><div class="info-label">계약기간</div><div class="info-value">2026.02.23 ~ 2027.02.22 (12개월)</div></div>
+        <div class="info-card"><div class="info-label">전대보증금</div><div class="info-value mono">56,000,000원 (VAT 별도)</div></div>
+        <div class="info-card"><div class="info-label">월 임대료</div><div class="info-value mono">31,000,000원 (VAT 별도)</div></div>
+        <div class="info-card"><div class="info-label">창고료/평</div><div class="info-value mono">28,000원</div></div>
+        <div class="info-card"><div class="info-label">관리비/평</div><div class="info-value mono">3,000원 → 월 3,000,000원</div></div>
+        <div class="info-card"><div class="info-label">렌트프리 / TI</div><div class="info-value red">없음 / 없음</div></div>
+        <div class="info-card"><div class="info-label">계약 연장</div><div class="info-value">만료 1개월 전 서면 통보 없으면 자동 종료</div></div>
+      </div>
+
+      <div class="tbl-wrap">
+        <div class="tbl-head">전대차 임대료 요약 <span class="badge badge-blue">렌트프리·TI 없음 — 명목 = 실질</span></div>
+        <table>
+          <thead><tr>
+            <th>기간</th><th>월 임대료</th><th>창고료/평</th><th>명목 평단가 (창고+관리)</th><th>실질 평단가</th><th>관리비/평</th><th>비고</th>
+          </tr></thead>
+          <tbody>
+            <tr><td>2026.02 ~ 2027.02</td><td>31,000,000원</td><td class="hi">28,000원</td><td class="hi">31,000원</td><td class="acc">31,000원</td><td>3,000원</td><td class="dim">단일 요율, 인상 없음</td></tr>
+            <tr class="sum"><td>합산</td><td>31,000,000원</td><td>28,000원</td><td>31,000원</td><td class="acc">31,000원</td><td>3,000원</td><td class="yel">렌트프리·TI 없음</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="notice yellow">
+        ⚠ <strong>특이사항</strong><br>
+        전대차 동의서상 기간 2026.03.01 ~ 2027.02.28 — 본문(2026.02.23~)과 약 1주일 차이 확인 필요<br>
+        파렛트랙 무상 사용 가능 (별첨 #1) · 수도광열비 별도 부담
+      </div>
+    </div>
+
+    <!-- ==============================
+         보험
+    ============================== -->
+    <div class="page" id="page-insurance">
+      <div class="page-header">
+        <div class="page-title">보험 계약</div>
+        <div class="page-sub">메리츠화재 재산종합보험 · 아레나스안성물류센터 적용</div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-card"><div class="info-label">보험사</div><div class="info-value">메리츠화재해상보험</div></div>
+        <div class="info-card"><div class="info-label">보험 종류</div><div class="info-value">재산종합보험 [12520]</div></div>
+        <div class="info-card"><div class="info-label">계약자 / 피보험자</div><div class="info-value">주식회사 휠라선 (488-81-01794)</div></div>
+        <div class="info-card"><div class="info-label">보험기간</div><div class="info-value">2026.01.05 ~ 2027.01.05 (1년)</div></div>
+        <div class="info-card"><div class="info-label">청약일</div><div class="info-value">2025.12.31</div></div>
+        <div class="info-card"><div class="info-label">보험료 (일시납)</div><div class="info-value mono green">17,149,400원</div></div>
+        <div class="info-card"><div class="info-label">가계약번호</div><div class="info-value mono">52200018120251 2311</div></div>
+        <div class="info-card"><div class="info-label">소재지</div><div class="info-value">경기 안성시 양성면 양성로 301 (아레나스안성물류센터)</div></div>
+      </div>
+
+      <!-- 담보 내역 -->
+      <div class="tbl-wrap">
+        <div class="tbl-head">담보 목적물 및 보험가입금액 <span class="badge badge-blue">재물 + 배상</span></div>
+        <table>
+          <thead><tr>
+            <th>구분</th><th>목적물</th><th>내용</th><th>보험가입금액</th><th>비고</th>
+          </tr></thead>
+          <tbody>
+            <tr><td>재물 ①</td><td class="label-col" style="font-family:'Noto Sans KR'">건물</td><td style="font-family:'Noto Sans KR';font-size:11px;text-align:left">2급 철근콘크리트조 판넬지붕 · 지상4층 지하2층 · 124,483.24㎡</td><td class="dim">별도 산정</td><td class="dim">-</td></tr>
+            <tr><td>재물 ②</td><td class="label-col" style="font-family:'Noto Sans KR'">재고자산</td><td style="font-family:'Noto Sans KR';font-size:11px;text-align:left">2급 재고자산 일체 (화장품 및 마스크팩)</td><td class="acc hi">4,000,000,000원</td><td class="dim">수용장소 1</td></tr>
+            <tr><td>배상</td><td class="label-col" style="font-family:'Noto Sans KR'">광고판·시가지</td><td style="font-family:'Noto Sans KR';font-size:11px;text-align:left">광고판 (건물부착포함) · 면적 10㎡ · 지상+지하</td><td>10,000,000원</td><td class="dim">1사고당</td></tr>
+            <tr class="sum"><td colspan="3">총 보험가입금액</td><td class="grn">40억 + 배상특약</td><td class="dim">자기부담금 4,000만원/사고</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 담보 조건 -->
+      <div class="tbl-wrap">
+        <div class="tbl-head">적용 약관 및 담보 조건</div>
+        <table>
+          <thead><tr><th>약관</th><th>담보그룹</th></tr></thead>
+          <tbody>
+            <tr><td style="font-family:'Noto Sans KR'">재산손해조항_풍수재 이외</td><td style="font-family:'Noto Sans KR'">제1부문 재산손해조항</td></tr>
+            <tr><td style="font-family:'Noto Sans KR'">재산손해조항_풍수재_비특수건물</td><td style="font-family:'Noto Sans KR'">제1부문 재산손해조항</td></tr>
+            <tr><td style="font-family:'Noto Sans KR'">자기부담금 (1사고당 KRW 40,000,000)</td><td style="font-family:'Noto Sans KR'">제1부문 재산손해조항</td></tr>
+            <tr><td style="font-family:'Noto Sans KR'">건설, 조립 후 가입조건 특약</td><td style="font-family:'Noto Sans KR'">제1부문 재산손해조항</td></tr>
+            <tr><td style="font-family:'Noto Sans KR'">대위권포기 특별약관_재산손해</td><td style="font-family:'Noto Sans KR'">제1부문 재산손해조항</td></tr>
+            <tr><td style="font-family:'Noto Sans KR'">시설소유(관리)자배상책임_대인대물</td><td style="font-family:'Noto Sans KR'">제4부문 배상책임손해조항</td></tr>
+            <tr><td style="font-family:'Noto Sans KR'">하나의 사고(72시간) 특별약관</td><td rowspan="4" style="font-family:'Noto Sans KR';vertical-align:middle">공통적용 특별약관</td></tr>
+            <tr><td style="font-family:'Noto Sans KR'">날짜인식오류 부보장 추가약관</td></tr>
+            <tr><td style="font-family:'Noto Sans KR'">정보기술 특별약관</td></tr>
+            <tr><td style="font-family:'Noto Sans KR'">제재위반 부보장 특별약관</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="notice blue">※ 대표업종: 창고업자창고화물(보통품) · 저온/냉장/냉동창고 없음 · ESS 없음 · 직전 3년 누계손해액 5천만원 미만</div>
+    </div>
+
+    <!-- ==============================
+         올리브영 양지 (기타)
+    ============================== -->
+    <div class="page" id="page-oliveyoung">
+      <div class="page-header">
+        <div class="page-title">올리브영 양지 납품대행</div>
+        <div class="page-sub">주식회사 휠라선 (甲) → 주식회사 에이스시스템 (乙) · 납품대행 계약</div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-card"><div class="info-label">계약 종류</div><div class="info-value">납품 대행 계약</div></div>
+        <div class="info-card"><div class="info-label">위탁처 (甲)</div><div class="info-value">주식회사 휠라선</div></div>
+        <div class="info-card"><div class="info-label">수탁처 (乙)</div><div class="info-value">주식회사 에이스시스템</div></div>
+        <div class="info-card"><div class="info-label">업무 장소</div><div class="info-value">올리브영 양지물류센터</div></div>
+        <div class="info-card"><div class="info-label">계약기간</div><div class="info-value">2026.01.05 ~ 2026.12.31 (약 12개월)</div></div>
+        <div class="info-card"><div class="info-label">계약 갱신</div><div class="info-value">만료 2개월 전 서면 통보 없으면 동일 조건 자동 연장</div></div>
+        <div class="info-card"><div class="info-label">지급 기일</div><div class="info-value">익월 10일 청구 → 익월 15일 지급</div></div>
+        <div class="info-card"><div class="info-label">휴일 기준</div><div class="info-value">관공서 휴무일 기준</div></div>
+      </div>
+
+      <!-- 대행 수수료 -->
+      <div class="tbl-wrap">
+        <div class="tbl-head">대행 수수료 체계 (제4조) <span class="badge badge-green">월 물량 기준</span></div>
+        <table>
+          <thead><tr>
+            <th>월 납품 물량</th><th>대행 수수료</th><th>비고</th>
+          </tr></thead>
+          <tbody>
+            <tr><td>1 ~ 200박스</td><td class="hi">70,000원</td><td class="dim">-</td></tr>
+            <tr><td>201 ~ 400박스</td><td class="hi">140,000원</td><td class="dim">-</td></tr>
+            <tr><td>401 ~ 600박스</td><td class="hi">210,000원</td><td class="dim">-</td></tr>
+            <tr><td>601 ~ 800박스</td><td class="hi">280,000원</td><td class="dim">-</td></tr>
+            <tr class="sum"><td>월 5,000박스 이상 (차후)</td><td class="acc">박스당 410원</td><td class="yel">대량 단가 별도 적용</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 주요 조항 -->
+      <div class="tbl-wrap">
+        <div class="tbl-head">주요 계약 조항 요약</div>
+        <table>
+          <thead><tr><th>조항</th><th>내용</th></tr></thead>
+          <tbody>
+            <tr><td>업무범위</td><td style="font-family:'Noto Sans KR';text-align:left;font-size:12px">甲이 위탁한 상품의 납품대행 관련 전 업무 (올리브영 양지 물류센터 내)</td></tr>
+            <tr><td>작업관리</td><td style="font-family:'Noto Sans KR';text-align:left;font-size:12px">乙 책임 하 업무관리, 발주내역과 다르게 임의 작업 불가 · 특이사항 즉시 보고</td></tr>
+            <tr><td>손해배상</td><td style="font-family:'Noto Sans KR';text-align:left;font-size:12px">乙의 횡령·파손·분실·멸실 시 소정 가격으로 전액 배상, 미배상 시 수수료에서 상계</td></tr>
+            <tr><td>사고책임</td><td style="font-family:'Noto Sans KR';text-align:left;font-size:12px">작업 중 안전사고·인사사고 민형사 책임은 乙 부담 · 노동관계 법적책임도 乙</td></tr>
+            <tr><td>계약 해지</td><td style="font-family:'Noto Sans KR';text-align:left;font-size:12px">乙의 계약 위반 / 관련법령 위법 / 乙 파산·채권자 압류 시 甲이 즉시 해지 가능</td></tr>
+            <tr><td>양도 금지</td><td style="font-family:'Noto Sans KR';text-align:left;font-size:12px">甲 사전 승인 없이 권리·의무 양도 및 하도급 금지</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="notice yellow">⚠ 월 5,000박스 이상 시 박스당 410원 단가 적용 — 물량 증가 시 수수료 구조 변경됨 주의</div>
+    </div>
+
+        <!-- ==============================
+         화주 계약 - 엘앤피코스메틱
+    ============================== -->
+    <div class="page" id="page-shipper-lnp">
+      <div class="page-header">
+        <div class="page-title">엘앤피코스메틱 창고 보관위탁 계약</div>
+        <div class="page-sub">엘앤피코스메틱 주식회사 (甲) → 주식회사 휠라선 (乙) · 아레나스 물류센터 지하2층</div>
+      </div>
+      <div class="timeline-wrap">
+        <div class="timeline-title">📋 계약 갱신 히스토리 — ⚠️ 자동 종료 조건 (연장 합의 없으면 만료 소멸)</div>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-dot-row"><div class="tl-dot active"></div><div class="tl-line active"></div></div>
+            <div class="tl-body">
+              <div class="tl-label active">▶ 최초 계약</div>
+              <div class="tl-period active">2025.05.01<br>~ 2026.04.30</div>
+              <div class="tl-badge active">진행 중</div>
+              <div class="tl-deadline">연장 합의 기한: 2026.03.31까지</div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot-row"><div class="tl-dot future"></div><div class="tl-line future" style="display:none"></div></div>
+            <div class="tl-body">
+              <div class="tl-label future">재계약 (협의 필요)</div>
+              <div class="tl-period">2026.05.01~</div>
+              <div class="tl-badge future">미정</div>
+              <div class="tl-deadline" style="color:var(--text3)">자동연장 없음 — 별도 재계약 필요</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="info-grid">
+        <div class="info-card"><div class="info-label">위탁인 (甲)</div><div class="info-value">엘앤피코스메틱 주식회사</div></div>
+        <div class="info-card"><div class="info-label">수탁인 (乙)</div><div class="info-value">주식회사 휠라선</div></div>
+        <div class="info-card"><div class="info-label">보관장소</div><div class="info-value">경기도 안성시 양성면 양성로 301번지 아레나스 물류센터 지하2층</div></div>
+        <div class="info-card"><div class="info-label">위탁물</div><div class="info-value">화장품 및 기타잡화</div></div>
+        <div class="info-card"><div class="info-label">계약기간</div><div class="info-value">2025.05.01 ~ 2026.04.30 (1년)</div></div>
+        <div class="info-card"><div class="info-label">계약 갱신</div><div class="info-value yellow">⚠️ 자동연장 없음 — 만료 30일 전 서면 연장 합의 없으면 자동 종료</div></div>
+        <div class="info-card"><div class="info-label">지급조건</div><div class="info-value">매월 말일 세금계산서 발행·청구 → 익월 말일 현금 지급</div></div>
+        <div class="info-card"><div class="info-label">지연이자</div><div class="info-value">연 6%</div></div>
+      </div>
+      <div class="tbl-wrap">
+        <div class="tbl-head">단가표 (VAT 별도)</div>
+        <table>
+          <thead><tr><th>구분</th><th>단위</th><th>단가</th><th>비고</th></tr></thead>
+          <tbody>
+            <tr><td>보관비</td><td>PLT/일</td><td class="hi">600원</td><td class="dim"></td></tr>
+            <tr><td>상차비</td><td>PLT</td><td class="hi">3,000원</td><td class="dim">일반</td></tr>
+            <tr><td>하차비</td><td>PLT</td><td class="hi">3,000원</td><td class="dim">일반</td></tr>
+            <tr><td>라벨작업</td><td>EA</td><td class="hi">200원</td><td class="dim"></td></tr>
+            <tr><td>AJ·KPP파렛트 보관료</td><td>EA</td><td class="dim">실비 청구</td><td class="dim"></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="notice yellow">⚠️ 이 계약은 자동연장 조항이 없습니다. 만료 30일 전(2026.03.31)까지 연장 합의 없으면 계약 자동 종료됩니다.</div>
+    </div>
+
+    <!-- 어니스트케어 -->
+    <div class="page" id="page-shipper-earnest">
+      <div class="page-header">
+        <div class="page-title">어니스트케어 3PL 물류대행 계약</div>
+        <div class="page-sub">주식회사 어니스트케어 (甲, 구 뉴퍼플) → 주식회사 휠라선 (乙) · 안성시 소재 창고</div>
+      </div>
+      <div class="timeline-wrap">
+        <div class="timeline-title">📋 계약 갱신 히스토리 — 해지통보 기한: 만료 3개월 전 서면</div>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-dot-row"><div class="tl-dot done"></div><div class="tl-line done"></div></div>
+            <div class="tl-body">
+              <div class="tl-label done">최초 계약</div>
+              <div class="tl-period">2024.06.01<br>~ 2025.05.31</div>
+              <div class="tl-badge done">종료</div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot-row"><div class="tl-dot active"></div><div class="tl-line active"></div></div>
+            <div class="tl-body">
+              <div class="tl-label active">▶ 자동연장 1차</div>
+              <div class="tl-period active">2025.06.01<br>~ 2026.05.31</div>
+              <div class="tl-badge active">진행 중</div>
+              <div class="tl-deadline">해지통보 기한: 2026.02.28까지</div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot-row"><div class="tl-dot future"></div><div class="tl-line future"></div></div>
+            <div class="tl-body">
+              <div class="tl-label future">자동연장 2차</div>
+              <div class="tl-period">2026.06.01<br>~ 2027.05.31</div>
+              <div class="tl-badge future">예정</div>
+              <div class="tl-deadline" style="color:var(--text3)">2027.02.28까지</div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot-row"><div class="tl-dot future"></div><div class="tl-line future" style="display:none"></div></div>
+            <div class="tl-body">
+              <div class="tl-label future">자동연장 3차</div>
+              <div class="tl-period">2027.06.01<br>~ 2028.05.31</div>
+              <div class="tl-badge future">예정</div>
+              <div class="tl-deadline" style="color:var(--text3)">2028.02.29까지</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="info-grid">
+        <div class="info-card"><div class="info-label">위탁인 (甲)</div><div class="info-value">주식회사 어니스트케어 (구 ㈜뉴퍼플)</div></div>
+        <div class="info-card"><div class="info-label">수탁인 (乙)</div><div class="info-value">주식회사 휠라선</div></div>
+        <div class="info-card"><div class="info-label">보관장소</div><div class="info-value">경기도 안성시 소재 창고</div></div>
+        <div class="info-card"><div class="info-label">최초 계약기간</div><div class="info-value">2024.06.01 ~ 2025.05.31</div></div>
+        <div class="info-card"><div class="info-label">계약 갱신</div><div class="info-value">만료 3개월 전 서면통보 없으면 1년씩 자동연장</div></div>
+        <div class="info-card"><div class="info-label">지급조건</div><div class="info-value">익월 10일 세금계산서 발행 → 세금계산서 발행 익월 15일 현금 지급</div></div>
+        <div class="info-card"><div class="info-label">지연이자</div><div class="info-value">연 6% / 60일 이상 미지급 시 업무 중지 가능</div></div>
+      </div>
+      <div class="notice blue">※ 상호 변경: ㈜뉴퍼플 → 주식회사 어니스트케어 (부속합의서 2025.04.01 기준) · 단가표 수치 별도 확인 필요</div>
+    </div>
+
+    <!-- 바램시스템 -->
+    <div class="page" id="page-shipper-barem">
+      <div class="page-header">
+        <div class="page-title">바램시스템 3PL 물류대행 계약</div>
+        <div class="page-sub">㈜바램시스템 (甲) → 주식회사 휠라선 (乙) · 안성시 소재 창고</div>
+      </div>
+      <div class="timeline-wrap">
+        <div class="timeline-title">📋 계약 갱신 히스토리 — ⚠️ 자동연장 아님 · 만료 3개월 전 상호 합의 필요</div>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-dot-row"><div class="tl-dot active"></div><div class="tl-line active"></div></div>
+            <div class="tl-body">
+              <div class="tl-label active">▶ 최초 계약 (2년)</div>
+              <div class="tl-period active">2025.07.01<br>~ 2027.06.30</div>
+              <div class="tl-badge active">진행 중</div>
+              <div class="tl-deadline">연장 협의 기한: 2027.03.31까지</div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot-row"><div class="tl-dot future"></div><div class="tl-line future" style="display:none"></div></div>
+            <div class="tl-body">
+              <div class="tl-label future">연장 (합의 시)</div>
+              <div class="tl-period">2027.07.01~</div>
+              <div class="tl-badge future">미정</div>
+              <div class="tl-deadline" style="color:var(--text3)">합의 없으면 종료</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="info-grid">
+        <div class="info-card"><div class="info-label">위탁인 (甲)</div><div class="info-value">㈜바램시스템</div></div>
+        <div class="info-card"><div class="info-label">수탁인 (乙)</div><div class="info-value">주식회사 휠라선</div></div>
+        <div class="info-card"><div class="info-label">보관장소</div><div class="info-value">경기도 안성시 소재 창고</div></div>
+        <div class="info-card"><div class="info-label">계약기간</div><div class="info-value">2025.07.01 ~ 2027.06.30 (2년)</div></div>
+        <div class="info-card"><div class="info-label">계약 갱신</div><div class="info-value yellow">⚠️ 만료 3개월 전 상호 합의 후 연장 (자동연장 아님)</div></div>
+        <div class="info-card"><div class="info-label">지급조건</div><div class="info-value">익월 10일 세금계산서 발행 → 세금계산서 발행 <strong>익익월 10일</strong> 현금 지급</div></div>
+        <div class="info-card"><div class="info-label">지연이자</div><div class="info-value">KORIBOR 금리 / 60일+30일 유예 후 업무 중지 가능</div></div>
+      </div>
+      <div class="tbl-wrap">
+        <div class="tbl-head">단가표 (VAT 별도)</div>
+        <table>
+          <thead><tr><th>구분</th><th>항목</th><th>단위</th><th>단가</th></tr></thead>
+          <tbody>
+            <tr><td rowspan="2">보관</td><td>~150PLT</td><td>PLT/day</td><td class="hi">500원</td></tr>
+            <tr><td>150PLT 초과</td><td>PLT/day</td><td class="hi">500원</td></tr>
+            <tr><td rowspan="2">입고</td><td>하차료</td><td>PLT</td><td class="hi">2,000원</td></tr>
+            <tr><td>검수·적치</td><td>BOX</td><td class="hi">500원</td></tr>
+            <tr><td rowspan="3">출고</td><td>단포장</td><td>BOX</td><td class="hi">450원</td></tr>
+            <tr><td>합포장</td><td>BOX</td><td class="hi">800원</td></tr>
+            <tr><td>완박스</td><td>BOX</td><td class="hi">500원</td></tr>
+            <tr><td rowspan="2">가공</td><td>리패키징</td><td>PCS</td><td class="hi">200원</td></tr>
+            <tr><td>라벨작업</td><td>PCS</td><td class="hi">50원</td></tr>
+            <tr><td rowspan="5">택배 B2C</td><td>~80cm/3kg</td><td>건</td><td class="hi">1,773원</td></tr>
+            <tr><td>~100cm/5kg</td><td>건</td><td class="hi">2,064원</td></tr>
+            <tr><td>~120cm/10kg</td><td>건</td><td class="hi">2,382원</td></tr>
+            <tr><td>~140cm/15kg</td><td>건</td><td class="hi">4,227원</td></tr>
+            <tr><td>~160cm/20kg</td><td>건</td><td class="hi">4,500원</td></tr>
+            <tr><td rowspan="5">반품택배</td><td>~80cm/3kg</td><td>건</td><td class="hi">1,955원</td></tr>
+            <tr><td>~100cm/5kg</td><td>건</td><td class="hi">2,500원</td></tr>
+            <tr><td>~120cm/10kg</td><td>건</td><td class="hi">3,000원</td></tr>
+            <tr><td>~140cm/15kg</td><td>건</td><td class="hi">4,409원</td></tr>
+            <tr><td>~160cm/20kg</td><td>건</td><td class="hi">4,682원</td></tr>
+            <tr><td>쿠팡 B2B</td><td>PLT</td><td>PLT</td><td class="hi">3,000원</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="notice yellow">⚠️ 지급주기 주의: 익익월 10일 지급 (타 화주보다 한 달 늦음) · 물량 30% 이상 증감 시 요율 조정 가능</div>
+    </div>
+
+    <!-- 미다코스메틱 -->
+    <div class="page" id="page-shipper-mida">
+      <div class="page-header">
+        <div class="page-title">미다코스메틱 3PL 물류대행 계약</div>
+        <div class="page-sub">㈜미다코스메틱 (甲) → 주식회사 휠라선 (乙) · 안성시 소재 창고</div>
+      </div>
+      <div class="timeline-wrap">
+        <div class="timeline-title">📋 계약 갱신 히스토리 — 해지통보 기한: 만료 3개월 전 서면</div>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-dot-row"><div class="tl-dot active"></div><div class="tl-line active"></div></div>
+            <div class="tl-body">
+              <div class="tl-label active">▶ 최초 계약</div>
+              <div class="tl-period active">2025.11.01<br>~ 2026.10.31</div>
+              <div class="tl-badge active">진행 중</div>
+              <div class="tl-deadline">해지통보 기한: 2026.07.31까지</div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot-row"><div class="tl-dot future"></div><div class="tl-line future"></div></div>
+            <div class="tl-body">
+              <div class="tl-label future">자동연장 1차</div>
+              <div class="tl-period">2026.11.01<br>~ 2027.10.31</div>
+              <div class="tl-badge future">예정</div>
+              <div class="tl-deadline" style="color:var(--text3)">2027.07.31까지</div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot-row"><div class="tl-dot future"></div><div class="tl-line future" style="display:none"></div></div>
+            <div class="tl-body">
+              <div class="tl-label future">자동연장 2차</div>
+              <div class="tl-period">2027.11.01<br>~ 2028.10.31</div>
+              <div class="tl-badge future">예정</div>
+              <div class="tl-deadline" style="color:var(--text3)">2028.07.31까지</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="info-grid">
+        <div class="info-card"><div class="info-label">위탁인 (甲)</div><div class="info-value">㈜미다코스메틱</div></div>
+        <div class="info-card"><div class="info-label">수탁인 (乙)</div><div class="info-value">주식회사 휠라선</div></div>
+        <div class="info-card"><div class="info-label">보관장소</div><div class="info-value">경기도 안성시 소재 창고</div></div>
+        <div class="info-card"><div class="info-label">계약기간</div><div class="info-value">2025.11.01 ~ 2026.10.31 (1년)</div></div>
+        <div class="info-card"><div class="info-label">계약 갱신</div><div class="info-value">만료 3개월 전 서면통보 없으면 1년씩 자동연장</div></div>
+        <div class="info-card"><div class="info-label">지급조건</div><div class="info-value">익월 10일 세금계산서 발행 → 세금계산서 발행 익월 15일 현금 지급</div></div>
+        <div class="info-card"><div class="info-label">단가</div><div class="info-value">별첨1 단가표 기준 (세부 수치 별도 확인 필요)</div></div>
+        <div class="info-card"><div class="info-label">지연이자</div><div class="info-value">연 6% / 60일 이상 미지급 시 업무 중지 가능</div></div>
+      </div>
+      <div class="notice blue">※ 단가표 별첨1 수치 미확인 — 계약서 내 테이블 미기재, 별도 확인 필요</div>
+    </div>
+
+    <!-- 펄라운드 -->
+    <div class="page" id="page-shipper-fullround">
+      <div class="page-header">
+        <div class="page-title">펄라운드 3PL 물류대행 계약</div>
+        <div class="page-sub">㈜펄라운드 (甲) → 주식회사 휠라선 (乙) · 안성시 소재 창고</div>
+      </div>
+      <div class="timeline-wrap">
+        <div class="timeline-title">📋 계약 갱신 히스토리 — 해지통보 기한: 만료 3개월 전 서면</div>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-dot-row"><div class="tl-dot active"></div><div class="tl-line active"></div></div>
+            <div class="tl-body">
+              <div class="tl-label active">▶ 최초 계약</div>
+              <div class="tl-period active">2026.01.19<br>~ 2027.01.18</div>
+              <div class="tl-badge active">진행 중</div>
+              <div class="tl-deadline">해지통보 기한: 2026.10.18까지</div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot-row"><div class="tl-dot future"></div><div class="tl-line future"></div></div>
+            <div class="tl-body">
+              <div class="tl-label future">자동연장 1차</div>
+              <div class="tl-period">2027.01.19<br>~ 2028.01.18</div>
+              <div class="tl-badge future">예정</div>
+              <div class="tl-deadline" style="color:var(--text3)">2027.10.18까지</div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot-row"><div class="tl-dot future"></div><div class="tl-line future" style="display:none"></div></div>
+            <div class="tl-body">
+              <div class="tl-label future">자동연장 2차</div>
+              <div class="tl-period">2028.01.19<br>~ 2029.01.18</div>
+              <div class="tl-badge future">예정</div>
+              <div class="tl-deadline" style="color:var(--text3)">2028.10.18까지</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="info-grid">
+        <div class="info-card"><div class="info-label">위탁인 (甲)</div><div class="info-value">㈜펄라운드</div></div>
+        <div class="info-card"><div class="info-label">수탁인 (乙)</div><div class="info-value">주식회사 휠라선</div></div>
+        <div class="info-card"><div class="info-label">보관장소</div><div class="info-value">경기도 안성시 소재 창고</div></div>
+        <div class="info-card"><div class="info-label">계약기간</div><div class="info-value">2026.01.19 ~ 2027.01.18 (1년)</div></div>
+        <div class="info-card"><div class="info-label">계약 갱신</div><div class="info-value">만료 3개월 전 서면통보 없으면 1년씩 자동연장</div></div>
+        <div class="info-card"><div class="info-label">지급조건</div><div class="info-value">익월 10일 세금계산서 발행 → 세금계산서 발행월 익월 말일 현금 지급</div></div>
+        <div class="info-card"><div class="info-label">지연이자</div><div class="info-value">연 6% / 60일 이상 미지급 시 업무 중지 가능</div></div>
+      </div>
+      <div class="tbl-wrap">
+        <div class="tbl-head">단가표 (VAT 별도)</div>
+        <table>
+          <thead><tr><th>구분</th><th>단위</th><th>단가</th></tr></thead>
+          <tbody>
+            <tr><td>보관료</td><td>PLT/day</td><td class="hi">800원</td></tr>
+            <tr><td>입고료</td><td>PLT</td><td class="hi">4,000원</td></tr>
+            <tr><td>출고료</td><td>PLT</td><td class="hi">4,000원</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="notice blue">※ 상기 외 업무 발생 시 별도 견적 협의</div>
+    </div>
+
+    <!-- 이을바이오사이언스 -->
+    <div class="page" id="page-shipper-ieul">
+      <div class="page-header">
+        <div class="page-title">이을바이오사이언스 3PL 물류대행 계약</div>
+        <div class="page-sub">㈜이을바이오사이언스 (甲) → 주식회사 휠라선 (乙) · 안성시 소재 창고</div>
+      </div>
+      <div class="timeline-wrap">
+        <div class="timeline-title">📋 계약 갱신 히스토리 — 해지통보 기한: 만료 3개월 전 서면</div>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-dot-row"><div class="tl-dot active"></div><div class="tl-line active"></div></div>
+            <div class="tl-body">
+              <div class="tl-label active">▶ 최초 계약</div>
+              <div class="tl-period active">2026.01.30<br>~ 2027.01.29</div>
+              <div class="tl-badge active">진행 중</div>
+              <div class="tl-deadline">해지통보 기한: 2026.10.29까지</div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot-row"><div class="tl-dot future"></div><div class="tl-line future"></div></div>
+            <div class="tl-body">
+              <div class="tl-label future">자동연장 1차</div>
+              <div class="tl-period">2027.01.30<br>~ 2028.01.29</div>
+              <div class="tl-badge future">예정</div>
+              <div class="tl-deadline" style="color:var(--text3)">2027.10.29까지</div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot-row"><div class="tl-dot future"></div><div class="tl-line future" style="display:none"></div></div>
+            <div class="tl-body">
+              <div class="tl-label future">자동연장 2차</div>
+              <div class="tl-period">2028.01.30<br>~ 2029.01.29</div>
+              <div class="tl-badge future">예정</div>
+              <div class="tl-deadline" style="color:var(--text3)">2028.10.29까지</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="info-grid">
+        <div class="info-card"><div class="info-label">위탁인 (甲)</div><div class="info-value">㈜이을바이오사이언스</div></div>
+        <div class="info-card"><div class="info-label">수탁인 (乙)</div><div class="info-value">주식회사 휠라선</div></div>
+        <div class="info-card"><div class="info-label">보관장소</div><div class="info-value">경기도 안성시 소재 창고</div></div>
+        <div class="info-card"><div class="info-label">계약기간</div><div class="info-value">2026.01.30 ~ 2027.01.29 (1년)</div></div>
+        <div class="info-card"><div class="info-label">계약 갱신</div><div class="info-value">만료 3개월 전 서면통보 없으면 1년씩 자동연장</div></div>
+        <div class="info-card"><div class="info-label">지급조건</div><div class="info-value">익월 10일 세금계산서 발행 → 세금계산서 발행월 익월 말일 현금 지급</div></div>
+        <div class="info-card"><div class="info-label">지연이자</div><div class="info-value">연 6% / 60일 이상 미지급 시 업무 중지 가능</div></div>
+      </div>
+      <div class="tbl-wrap">
+        <div class="tbl-head">단가표 (VAT 별도)</div>
+        <table>
+          <thead><tr><th>구분</th><th>단위</th><th>단가</th></tr></thead>
+          <tbody>
+            <tr><td>보관료</td><td>PLT/day</td><td class="hi">800원</td></tr>
+            <tr><td>입고료</td><td>PLT</td><td class="hi">4,000원</td></tr>
+            <tr><td>출고료</td><td>PLT</td><td class="hi">4,000원</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="notice blue">※ 상기 외 업무 발생 시 별도 견적 협의</div>
+    </div>
+
+<!-- ==============================
+         보험 - 아레나스
+    ============================== -->
+    <div class="page" id="page-ins-arenas">
+      <div class="page-header">
+        <div class="page-title">보험 — 아레나스안성물류센터</div>
+        <div class="page-sub">메리츠화재 재산종합보험 · 보험기간 2026.01.05 ~ 2027.01.05</div>
+      </div>
+      <div class="info-grid">
+        <div class="info-card"><div class="info-label">보험사</div><div class="info-value">메리츠화재해상보험</div></div>
+        <div class="info-card"><div class="info-label">보험 종류</div><div class="info-value">재산종합보험 [12520]</div></div>
+        <div class="info-card"><div class="info-label">계약자 / 피보험자</div><div class="info-value">주식회사 휠라선 (488-81-01794)</div></div>
+        <div class="info-card"><div class="info-label">보험기간</div><div class="info-value">2026.01.05 ~ 2027.01.05 (1년)</div></div>
+        <div class="info-card"><div class="info-label">청약일</div><div class="info-value">2025.12.31</div></div>
+        <div class="info-card"><div class="info-label">보험료 (일시납)</div><div class="info-value mono green">17,149,400원</div></div>
+        <div class="info-card"><div class="info-label">소재지</div><div class="info-value">경기 안성시 양성면 양성로 301</div></div>
+        <div class="info-card"><div class="info-label">자기부담금</div><div class="info-value yellow">40,000,000원 / 1사고당</div></div>
+      </div>
+      <div class="tbl-wrap">
+        <div class="tbl-head">담보 목적물 및 보험가입금액</div>
+        <table>
+          <thead><tr><th>구분</th><th>목적물</th><th>내용</th><th>보험가입금액</th></tr></thead>
+          <tbody>
+            <tr><td>재물 ①</td><td style="text-align:left">건물</td><td style="font-size:11px;text-align:left">2급 철근콘크리트조 판넬지붕 · 지상4층 지하2층 · 124,483.24㎡</td><td class="dim">별도 산정</td></tr>
+            <tr><td>재물 ②</td><td style="text-align:left">재고자산</td><td style="font-size:11px;text-align:left">2급 재고자산 일체 (화장품 및 마스크팩)</td><td class="acc hi">4,000,000,000원</td></tr>
+            <tr><td>배상</td><td style="text-align:left">광고판·시가지</td><td style="font-size:11px;text-align:left">광고판 (건물부착포함) · 면적 10㎡</td><td>10,000,000원</td></tr>
+            <tr class="sum"><td colspan="3">총 보험가입금액</td><td class="grn">40억 + 배상특약</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="tbl-wrap">
+        <div class="tbl-head">적용 약관</div>
+        <table>
+          <thead><tr><th>약관</th><th>담보그룹</th></tr></thead>
+          <tbody>
+            <tr><td style="text-align:left">재산손해조항_풍수재 이외 / 풍수재_비특수건물</td><td>제1부문 재산손해조항</td></tr>
+            <tr><td style="text-align:left">자기부담금 (1사고당 KRW 40,000,000)</td><td>제1부문 재산손해조항</td></tr>
+            <tr><td style="text-align:left">건설·조립 후 가입조건 특약 / 대위권포기 특별약관</td><td>제1부문 재산손해조항</td></tr>
+            <tr><td style="text-align:left">시설소유(관리)자배상책임_대인대물</td><td>제4부문 배상책임손해조항</td></tr>
+            <tr><td style="text-align:left">하나의 사고(72시간) / 날짜인식오류 / 정보기술 / 제재위반 특별약관</td><td>공통적용 특별약관</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="notice blue">※ 대표업종: 창고업자창고화물(보통품) · 저온/냉장/냉동창고 없음 · ESS 없음</div>
+    </div>
+
+    <!-- 재산종합보험 - 김포 (대기) -->
+    <div class="page" id="page-ins-gimpo">
+      <div class="page-header"><div class="page-title">재산종합보험 — 김포</div><div class="page-sub">서류 업로드 대기 중</div></div>
+      <div class="empty"><div class="empty-icon">🛡️</div><div class="empty-title">서류 대기 중</div><div class="empty-desc">보험 계약서를 업로드하시면 반영해드립니다.</div></div>
+    </div>
+
+    <!-- ==============================
+         터미널 - 김포
+    ============================== -->
+    <div class="page" id="page-term-gimpo">
+      <div class="page-header">
+        <div class="page-title">김포터미널 물류서비스위탁 계약</div>
+        <div class="page-sub">㈜브이투브이 (甲) → 주식회사 휠라선 (乙) · 경기도 김포시 아라육로 36 SM상선 경인터미널</div>
+      </div>
+
+      <!-- 계약 갱신 타임라인 -->
+      <div class="timeline-wrap">
+        <div class="timeline-title">📋 계약 갱신 히스토리 — 해지통보 기한: 만료 3개월 전 서면</div>
+        <div class="timeline">
+          <!-- 최초 -->
+          <div class="tl-item">
+            <div class="tl-dot-row">
+              <div class="tl-dot done"></div>
+              <div class="tl-line done"></div>
+            </div>
+            <div class="tl-body">
+              <div class="tl-label done">최초 계약</div>
+              <div class="tl-period">2025.01.06<br>~ 2026.01.05</div>
+              <div class="tl-badge done">종료</div>
+            </div>
+          </div>
+          <!-- 연장 1차 -->
+          <div class="tl-item">
+            <div class="tl-dot-row">
+              <div class="tl-dot active"></div>
+              <div class="tl-line active"></div>
+            </div>
+            <div class="tl-body">
+              <div class="tl-label active">▶ 자동연장 1차</div>
+              <div class="tl-period active">2026.01.06<br>~ 2028.01.05</div>
+              <div class="tl-badge active">진행 중</div>
+              <div class="tl-deadline">2027.10.05까지</div>
+            </div>
+          </div>
+          <!-- 연장 2차 -->
+          <div class="tl-item">
+            <div class="tl-dot-row">
+              <div class="tl-dot future"></div>
+              <div class="tl-line future"></div>
+            </div>
+            <div class="tl-body">
+              <div class="tl-label future">자동연장 2차</div>
+              <div class="tl-period">2028.01.06<br>~ 2030.01.05</div>
+              <div class="tl-badge future">예정</div>
+              <div class="tl-deadline" style="color:var(--text3)">2029.10.05까지</div>
+            </div>
+          </div>
+          <!-- 연장 3차 -->
+          <div class="tl-item">
+            <div class="tl-dot-row">
+              <div class="tl-dot future"></div>
+              <div class="tl-line future" style="display:none"></div>
+            </div>
+            <div class="tl-body">
+              <div class="tl-label future">자동연장 3차</div>
+              <div class="tl-period">2030.01.06<br>~ 2032.01.05</div>
+              <div class="tl-badge future">예정</div>
+              <div class="tl-deadline" style="color:var(--text3)">2031.10.05까지</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="info-grid">
+        <div class="info-card"><div class="info-label">위탁사 (甲)</div><div class="info-value">㈜브이투브이 (298-81-02152)</div></div>
+        <div class="info-card"><div class="info-label">수탁사 (乙)</div><div class="info-value">주식회사 휠라선 (488-81-01794)</div></div>
+        <div class="info-card"><div class="info-label">소재지</div><div class="info-value">경기도 김포시 아라육로 36 SM상선 경인터미널 內</div></div>
+        <div class="info-card"><div class="info-label">최초 계약기간</div><div class="info-value">2025.01.06 ~ 2026.01.05 (1년)</div></div>
+        <div class="info-card"><div class="info-label">계약 갱신</div><div class="info-value">2026.01.06~ 자동연장 (2년) · 단가 2026.01.01 부속합의 적용</div></div>
+        <div class="info-card"><div class="info-label">운영시간</div><div class="info-value">매일 13:00 ~ 19:00 · 주 7일 (일요일 별도협의)</div></div>
+        <div class="info-card"><div class="info-label">대금 지급</div><div class="info-value">익월 5일 청구 → 익월 15일 지급</div></div>
+        <div class="info-card"><div class="info-label">중도해지 위약금</div><div class="info-value yellow">잔여 고정비 30% (甲 사정 중도해지 시)</div></div>
+      </div>
+
+      <!-- 현행 단가 -->
+      <div class="tbl-wrap">
+        <div class="tbl-head">현행 단가 <span class="badge badge-blue">2026.01.01~ 적용 · 부속합의서 기준</span></div>
+        <table>
+          <thead><tr><th>구분</th><th>항목</th><th>금액</th><th>비고</th></tr></thead>
+          <tbody>
+            <tr><td rowspan="2">고정비</td><td style="text-align:left">월 고정 서비스대금</td><td class="acc hi">51,922,935원</td><td class="dim">VAT 별도</td></tr>
+            <tr><td style="text-align:left">출입차량관제비용</td><td>500,000원</td><td class="dim">VAT 별도</td></tr>
+            <tr><td>공과금</td><td style="text-align:left">전기·수도·가스·쓰레기처리비</td><td class="dim">실비 정산</td><td class="dim">-</td></tr>
+            <tr><td>변동비</td><td style="text-align:left">추가인원·연장근로 발생 시</td><td class="dim">부속합의 단가</td><td class="dim">OT 시급×1.5배</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 현행 변동비 단가 -->
+      <div class="tbl-wrap">
+        <div class="tbl-head">현행 변동비 단가 <span class="badge badge-blue">2026.01.01~ · 부속합의서</span></div>
+        <table>
+          <thead><tr><th>구분</th><th>인원수</th><th>시급</th><th>비고</th></tr></thead>
+          <tbody>
+            <tr><td rowspan="2">월~일 공통</td><td>12명 이하</td><td class="hi">16,860원</td><td class="dim">OT: 시급×인원×시간×1.5배</td></tr>
+            <tr><td>12명 초과</td><td class="hi">14,920원</td><td class="dim">월~금 40시간 초과 시 시급 50% 가산</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 단가 변경 히스토리 -->
+      <div class="tbl-wrap">
+        <div class="tbl-head">단가 변경 히스토리</div>
+        <table>
+          <thead><tr><th>적용기간</th><th>근거</th><th>고정비 (월)</th><th>시급 (12명↓)</th><th>시급 (12명↑)</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>2025.01.06 ~ 2025.12.31</td>
+              <td class="dim">최초 계약</td>
+              <td>50,850,000원</td>
+              <td>15,820원</td>
+              <td>14,000원</td>
+            </tr>
+            <tr style="background:rgba(99,179,237,0.08)">
+              <td><strong>2026.01.01 ~</strong></td>
+              <td class="dim">부속합의서 (2026.02.05)</td>
+              <td class="hi"><strong>51,922,935원</strong></td>
+              <td class="hi"><strong>16,860원</strong></td>
+              <td class="hi"><strong>14,920원</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="notice blue">※ 고정비 인상분 +1,072,935원 (+2.11%) · 시급 인상분 12명↓ +1,040원(+6.6%), 12명↑ +920원(+6.6%) · 변동비는 김포/남양주/안산 3개 터미널 공통 적용</div>
+
+      <div class="tbl-wrap">
+        <div class="tbl-head">주요 계약 조항</div>
+        <table>
+          <thead><tr><th>조항</th><th>내용</th></tr></thead>
+          <tbody>
+            <tr><td>업무범위</td><td style="text-align:left;font-size:12px">택배 화물 하차입고·상차·분류 및 지게차 운영, 정류소 관련 제반 업무</td></tr>
+            <tr><td>손해배상</td><td style="text-align:left;font-size:12px">분실·파손·오분류 시 乙 배상 · 오분류 건당 1,000원 공제 · 절도 3회 시 계약해지</td></tr>
+            <tr><td>사고예치금</td><td style="text-align:left;font-size:12px">계약종료·해지 시 당월 도급액의 30% 유보 → 3개월 후 정산</td></tr>
+            <tr><td>계약해지</td><td style="text-align:left;font-size:12px">甲: 정류소 통폐합·이전 등 3개월 전 서면통지 / 임금체불·파산·법규위반 시 즉시해지</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ==============================
+         터미널 - 남양주
+    ============================== -->
+    <div class="page" id="page-term-namyangju">
+      <div class="page-header">
+        <div class="page-title">남양주터미널 물류서비스위탁 계약</div>
+        <div class="page-sub">㈜브이투브이 (甲) → 주식회사 휠라선 (乙) · 경기도 남양주시 진건읍 진건우회로 140-1</div>
+      </div>
+
+      <!-- 계약 갱신 타임라인 -->
+      <div class="timeline-wrap">
+        <div class="timeline-title">📋 계약 갱신 히스토리 — 해지통보 기한: 만료 3개월 전 서면</div>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-dot-row">
+              <div class="tl-dot done"></div>
+              <div class="tl-line done"></div>
+            </div>
+            <div class="tl-body">
+              <div class="tl-label done">최초 계약</div>
+              <div class="tl-period">2025.04.01<br>~ 2026.03.31</div>
+              <div class="tl-badge done">종료 임박</div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot-row">
+              <div class="tl-dot active"></div>
+              <div class="tl-line active"></div>
+            </div>
+            <div class="tl-body">
+              <div class="tl-label active">▶ 자동연장 1차</div>
+              <div class="tl-period active">2026.04.01<br>~ 2028.03.31</div>
+              <div class="tl-badge active">진행 예정</div>
+              <div class="tl-deadline">2028.01.01까지</div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot-row">
+              <div class="tl-dot future"></div>
+              <div class="tl-line future"></div>
+            </div>
+            <div class="tl-body">
+              <div class="tl-label future">자동연장 2차</div>
+              <div class="tl-period">2028.04.01<br>~ 2030.03.31</div>
+              <div class="tl-badge future">예정</div>
+              <div class="tl-deadline" style="color:var(--text3)">2030.01.01까지</div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot-row">
+              <div class="tl-dot future"></div>
+            </div>
+            <div class="tl-body">
+              <div class="tl-label future">자동연장 3차</div>
+              <div class="tl-period">2030.04.01<br>~ 2032.03.31</div>
+              <div class="tl-badge future">예정</div>
+              <div class="tl-deadline" style="color:var(--text3)">2032.01.01까지</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="notice yellow" style="margin-bottom:16px">⚠ 현재 최초계약 만료(2026.03.31)가 20일 후 도래 — 해지통보 기한(2025.12.31)은 이미 경과하여 2026.04.01부터 자동연장 1차 개시 예정</div>
+      <div class="info-grid">
+        <div class="info-card"><div class="info-label">위탁사 (甲)</div><div class="info-value">㈜브이투브이 (298-81-02152)</div></div>
+        <div class="info-card"><div class="info-label">수탁사 (乙)</div><div class="info-value">주식회사 휠라선 (488-81-01794)</div></div>
+        <div class="info-card"><div class="info-label">소재지</div><div class="info-value">경기도 남양주시 진건읍 진건우회로 140-1</div></div>
+        <div class="info-card"><div class="info-label">계약기간</div><div class="info-value">2025.04.01 ~ 2026.03.31 (1년)</div></div>
+        <div class="info-card"><div class="info-label">계약 갱신</div><div class="info-value">만료 3개월 전 서면 거절 없으면 2년 자동 연장</div></div>
+        <div class="info-card"><div class="info-label">운영시간</div><div class="info-value">매일 14:00 ~ 19:00 · 주 7일 (일요일 별도협의)</div></div>
+        <div class="info-card"><div class="info-label">대금 지급</div><div class="info-value">익월 5일 청구 → 익월 15일 지급</div></div>
+        <div class="info-card"><div class="info-label">중도해지 위약금</div><div class="info-value yellow">잔여 고정비 30% (甲 사정 중도해지 시)</div></div>
+      </div>
+      <div class="tbl-wrap">
+        <div class="tbl-head">물류서비스 단가 (제6조) <span class="badge badge-blue">고정비 + 변동비</span></div>
+        <table>
+          <thead><tr><th>구분</th><th>항목</th><th>금액</th><th>비고</th></tr></thead>
+          <tbody>
+            <tr><td>고정비</td><td style="text-align:left">월 고정 서비스대금</td><td class="acc hi">5,500,000원</td><td class="dim">VAT 별도</td></tr>
+            <tr><td>공과금</td><td style="text-align:left">전기·수도·가스·쓰레기처리비</td><td class="dim">실비 정산</td><td class="dim">-</td></tr>
+            <tr><td>변동비</td><td style="text-align:left">추가인원·연장근로 발생 시</td><td class="dim">별첨#1 단가</td><td class="dim">OT 시급×1.5배</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="tbl-wrap">
+        <div class="tbl-head">현행 변동비 단가 <span class="badge badge-blue">2026.01.01~ · 부속합의서</span></div>
+        <table>
+          <thead><tr><th>구분</th><th>인원수</th><th>시급</th><th>비고</th></tr></thead>
+          <tbody>
+            <tr><td rowspan="2">월~일 공통</td><td>12명 이하</td><td class="hi">16,860원</td><td class="dim">OT: 시급×인원×시간×1.5배</td></tr>
+            <tr><td>12명 초과</td><td class="hi">14,920원</td><td class="dim">월~금 40시간 초과 시 시급 50% 가산</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="tbl-wrap">
+        <div class="tbl-head">변동비 단가 변경 히스토리</div>
+        <table>
+          <thead><tr><th>적용기간</th><th>근거</th><th>시급 (12명↓)</th><th>시급 (12명↑)</th></tr></thead>
+          <tbody>
+            <tr><td>2025.04.01 ~ 2025.12.31</td><td class="dim">최초 계약</td><td>15,820원</td><td>14,000원</td></tr>
+            <tr style="background:rgba(99,179,237,0.08)"><td><strong>2026.01.01 ~</strong></td><td class="dim">부속합의서 (2026.02.05)</td><td class="hi"><strong>16,860원</strong></td><td class="hi"><strong>14,920원</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="notice blue">※ 고정비는 부속합의 대상 아님 (김포터미널만 변경) · 변동비 시급은 김포/남양주/안산 3개 터미널 공통 적용</div>
+    </div>
+
+    <!-- 터미널 - 안산 (대기) -->
+    <!-- ==============================
+         터미널 - 안산
+    ============================== -->
+    <div class="page" id="page-term-ansan">
+      <div class="page-header">
+        <div class="page-title">안산터미널 물류서비스위탁 계약</div>
+        <div class="page-sub">㈜브이투브이 (甲) → 주식회사 휠라선 (乙) · 경기도 안산시 사사동 119-18 2필지 4층</div>
+      </div>
+
+      <!-- 계약 갱신 타임라인 -->
+      <div class="timeline-wrap">
+        <div class="timeline-title">📋 계약 갱신 히스토리 — 해지통보 기한: 만료 3개월 전 서면</div>
+        <div class="timeline">
+          <!-- 최초 -->
+          <div class="tl-item">
+            <div class="tl-dot-row">
+              <div class="tl-dot active"></div>
+              <div class="tl-line active"></div>
+            </div>
+            <div class="tl-body">
+              <div class="tl-label active">▶ 최초 계약</div>
+              <div class="tl-period active">2025.10.02<br>~ 2027.12.01</div>
+              <div class="tl-badge active">진행 중</div>
+              <div class="tl-deadline">해지통보 기한: 2027.09.01까지</div>
+            </div>
+          </div>
+          <!-- 연장 1차 -->
+          <div class="tl-item">
+            <div class="tl-dot-row">
+              <div class="tl-dot future"></div>
+              <div class="tl-line future"></div>
+            </div>
+            <div class="tl-body">
+              <div class="tl-label future">자동연장 1차</div>
+              <div class="tl-period">2027.12.02<br>~ 2029.12.01</div>
+              <div class="tl-badge future">예정</div>
+              <div class="tl-deadline" style="color:var(--text3)">2029.09.01까지</div>
+            </div>
+          </div>
+          <!-- 연장 2차 -->
+          <div class="tl-item">
+            <div class="tl-dot-row">
+              <div class="tl-dot future"></div>
+              <div class="tl-line future" style="display:none"></div>
+            </div>
+            <div class="tl-body">
+              <div class="tl-label future">자동연장 2차</div>
+              <div class="tl-period">2029.12.02<br>~ 2031.12.01</div>
+              <div class="tl-badge future">예정</div>
+              <div class="tl-deadline" style="color:var(--text3)">2031.09.01까지</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-card"><div class="info-label">위탁사 (甲)</div><div class="info-value">㈜브이투브이 (298-81-02152)</div></div>
+        <div class="info-card"><div class="info-label">수탁사 (乙)</div><div class="info-value">주식회사 휠라선 (488-81-01794)</div></div>
+        <div class="info-card"><div class="info-label">소재지</div><div class="info-value">경기도 안산시 사사동 119-18 2필지 4층 (안산 광역정류소)</div></div>
+        <div class="info-card"><div class="info-label">계약기간</div><div class="info-value">2025.10.02 ~ 2027.12.01 (약 26개월)</div></div>
+        <div class="info-card"><div class="info-label">계약 갱신</div><div class="info-value">만료 3개월 전 서면 거절 없으면 2년 자동연장</div></div>
+        <div class="info-card"><div class="info-label">운영시간</div><div class="info-value">매일 13:30 ~ 17:30 · 주 7일 (일요일 별도협의)</div></div>
+        <div class="info-card"><div class="info-label">대금 지급</div><div class="info-value">익월 5일 청구 → 익월 15일 지급</div></div>
+        <div class="info-card"><div class="info-label">신용보강 보증금</div><div class="info-value yellow">412,230,000원 (계약개시일에 甲에게 지급)</div></div>
+        <div class="info-card"><div class="info-label">중도해지 위약금</div><div class="info-value yellow">잔여 고정비 30% (甲 사정 중도해지 시)</div></div>
+      </div>
+
+      <!-- 고정비 단가 -->
+      <div class="tbl-wrap">
+        <div class="tbl-head">고정비 단가 <span class="badge badge-blue">기간별 자동 인상 · VAT 별도</span></div>
+        <table>
+          <thead><tr><th>적용기간</th><th>고정비 (월)</th><th>비고</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>2025.10.01 ~ 2025.12.01</td>
+              <td>8,931,000원</td>
+              <td class="dim">최초 계약 단가</td>
+            </tr>
+            <tr style="background:rgba(99,179,237,0.08)">
+              <td><strong>2025.12.02 ~ 2026.12.01</strong></td>
+              <td class="hi"><strong>9,109,100원</strong></td>
+              <td class="dim">현행 적용</td>
+            </tr>
+            <tr>
+              <td>2026.12.02 ~ 2027.12.01</td>
+              <td>9,288,500원</td>
+              <td class="dim">계약 최종 단가</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 변동비 단가 -->
+      <div class="tbl-wrap">
+        <div class="tbl-head">변동비 단가 (별첨 #1) <span class="badge badge-blue">VAT 별도</span></div>
+        <table>
+          <thead><tr><th>구분</th><th>인원수</th><th>시급</th><th>비고</th></tr></thead>
+          <tbody>
+            <tr><td rowspan="2">월~일 공통</td><td>12명 이하</td><td class="hi">15,820원</td><td class="dim">OT: 시급×인원×시간×1.5배</td></tr>
+            <tr><td>12명 초과</td><td class="hi">14,000원</td><td class="dim">월~금 40시간 초과 시 시급 50% 가산</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="notice blue">※ 부속합의서(2026.02.05 체결, 2026.01.01 소급) 적용 시: 12명↓ 16,860원 / 12명↑ 14,920원 — 김포·남양주·안산 3개 터미널 공통</div>
+
+      <!-- 단가 변경 히스토리 -->
+      <div class="tbl-wrap">
+        <div class="tbl-head">단가 변경 히스토리</div>
+        <table>
+          <thead><tr><th>적용기간</th><th>근거</th><th>고정비 (월)</th><th>시급 (12명↓)</th><th>시급 (12명↑)</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>2025.10.02 ~ 2025.12.31</td>
+              <td class="dim">최초 계약</td>
+              <td>8,931,000원</td>
+              <td>15,820원</td>
+              <td>14,000원</td>
+            </tr>
+            <tr style="background:rgba(99,179,237,0.08)">
+              <td><strong>2026.01.01 ~</strong></td>
+              <td class="dim">부속합의서 (2026.02.05)</td>
+              <td class="dim">변동 없음</td>
+              <td class="hi"><strong>16,860원</strong></td>
+              <td class="hi"><strong>14,920원</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="notice blue">※ 변동비 인상분: 12명↓ +1,040원(+6.6%), 12명↑ +920원(+6.6%) · 고정비는 기간별 자동 인상(별도 테이블 참조)</div>
+
+      <div class="tbl-wrap">
+        <div class="tbl-head">주요 계약 조항</div>
+        <table>
+          <thead><tr><th>조항</th><th>내용</th></tr></thead>
+          <tbody>
+            <tr><td>업무범위</td><td style="text-align:left;font-size:12px">택배 화물 하차입고·분류·상차 및 지게차 운영, 정류소 관련 제반 업무</td></tr>
+            <tr><td>손해배상</td><td style="text-align:left;font-size:12px">절도 1회 경고·2회 물품가액 5배·3회 물품가액 10배 + 계약해지 통보</td></tr>
+            <tr><td>사고예치금</td><td style="text-align:left;font-size:12px">계약종료·해지 시 당월 도급액의 30% 유보 → 3개월 후 정산</td></tr>
+            <tr><td>보증금 반환</td><td style="text-align:left;font-size:12px">임대차 보증금(412,230,000원) 甲·乙 공동명의 계좌로 반환 → 乙 계좌로 이체 (신한은행 140-015-739243)</td></tr>
+            <tr><td>계약해지</td><td style="text-align:left;font-size:12px">甲: 정류소 통폐합·이전 등 3개월 전 서면통지 / 임금체불·파산·법규위반 시 즉시해지</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /layout -->
+
+<script>
+  const d = new Date();
+  document.getElementById('today').textContent =
+    d.getFullYear() + '.' + String(d.getMonth()+1).padStart(2,'0') + '.' + String(d.getDate()).padStart(2,'0');
+
+  const tabDefaults = {
+    logistics: 'arenas',
+    terminal: 'term-gimpo',
+    insurance: 'ins-arenas',
+    other: 'oliveyoung'
+  };
+
+  function switchTop(btn, tab) {
+    document.querySelectorAll('.top-nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.sidebar').forEach(s => s.style.display = 'none');
+    document.getElementById('sidebar-' + tab).style.display = '';
+    const defaultPage = tabDefaults[tab];
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + defaultPage).classList.add('active');
+    const sidebar = document.getElementById('sidebar-' + tab);
+    sidebar.querySelectorAll('.sidebar-btn').forEach(b => b.classList.remove('active'));
+    sidebar.querySelectorAll('.sidebar-btn')[0]?.classList.add('active');
+  }
+
+  function switchPage(btn, tab) {
+    document.querySelectorAll('.sidebar-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + tab).classList.add('active');
+  }
+</script>
+</body>
+</html>
